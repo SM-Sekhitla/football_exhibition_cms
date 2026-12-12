@@ -27,7 +27,7 @@ export default function LeagueSetupPanel() {
   const tied = rows.some(row => row.unresolved);
   return <section className="panel mb-8 space-y-5" aria-label="Seven-team league setup">
     <h2 className="display text-3xl font-bold">{league ? 'League qualification' : 'Set up the seven-team league'}</h2>
-    <p className="text-sm leading-7 text-white/70">21 league matches, 15 minutes each with 5-minute changeovers. First kick-off 11:00; last league kick-off 15:00. Break 15:30–18:00. Semi-finals 18:00 on both fields; final 18:40 on Field 1. Knockouts: two 10-minute halves and a 5-minute half-time.</p>
+    <p className="text-sm leading-7 text-white/70">Original programme: 21 league matches, 15 minutes each with 5-minute changeovers. First kick-off 11:00; last league kick-off 15:00. Break 15:30–18:00. Semi-finals 18:00 on both fields; final 18:40 on Field A. Knockouts: two 10-minute halves and a 5-minute half-time. For revised kick-off times, check the fixture cards below.</p>
     {error && <p role="alert" className="form-error">{error}</p>}
     {!league ? <><p className="text-sm">Match the seven names to your approved teams. This uses their existing logos and squads, sets capacity to seven, and creates 24 fixtures. No registrations or teams are deleted.</p>
       <FormField label="League match date"><input type="date" required className="field" value={date} onChange={e=>setDate(e.target.value)}/></FormField>

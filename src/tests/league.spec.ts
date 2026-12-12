@@ -22,6 +22,36 @@ test('league setup publishes schedule, standings and top-four knockout progressi
   await page.getByRole('button',{name:'Confirm',exact:true}).click();
   await expect(page.getByRole('heading',{name:'League qualification'})).toBeVisible();
   await expect(page.locator('article')).toHaveCount(24);
+  await page.goto('/tournament?tab=fixtures');
+  await page.getByLabel('Filter by field').selectOption('Field B');
+  await expect(page.locator('article')).toHaveCount(9);
+  await expect(page.locator('article').first().getByText('Field B',{exact:true})).toBeVisible();
+  await page.getByLabel('Filter by field').selectOption('Field A');
+  await expect(page.locator('article')).toHaveCount(15);
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto('/admin/fixtures');
+
+  const beforeShift=await (await page.request.get('/api/v1/admin/bootstrap')).json();
+  await page.getByRole('button',{name:'Adjust fixture times',exact:true}).click();
+  const timeDialog=page.getByRole('dialog',{name:'Adjust fixture times',exact:true});
+  await timeDialog.getByRole('button',{name:'30 minutes',exact:true}).click();
+  await timeDialog.getByRole('button',{name:'Update 24 kick-offs',exact:true}).click();
+  await expect(timeDialog).toHaveCount(0);
+  const afterShift=await (await page.request.get('/api/v1/admin/bootstrap')).json();
+  expect(afterShift.data.fixtures[0].time).toBe('11:30');
+  expect(afterShift.data.fixtures[23].time).toBe('19:10');
+  expect(beforeShift.data.fixtures[0].time).toBe('11:00');
+  const firstMatch=page.locator('article').first();
+  await firstMatch.getByRole('button',{name:'Adjust time',exact:true}).click();
+  await timeDialog.getByRole('button',{name:'5 minutes',exact:true}).click();
+  await timeDialog.getByRole('button',{name:'Update 1 kick-off',exact:true}).click();
+  await expect(timeDialog).toHaveCount(0);
+  const oneShift=await (await page.request.get('/api/v1/admin/bootstrap')).json();
+  expect(oneShift.data.fixtures[0].time).toBe('11:35');
+  expect(oneShift.data.fixtures[1].time).toBe('11:30');
+
   await page.goto('/tournament');
   await expect(page.getByRole('heading',{name:'League centre'})).toBeVisible();
   await page.getByRole('button',{name:'Knockout',exact:true}).click();
@@ -47,6 +77,9 @@ test('league setup publishes schedule, standings and top-four knockout progressi
   await page.getByLabel('Knockout tiebreak winner').selectOption(ids[3]);
   await page.getByRole('button',{name:'Save match',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Match editor',exact:true})).toHaveCount(0);
+  await page.getByRole('button',{name:'Adjust fixture times',exact:true}).click();
+  await expect(timeDialog.getByRole('button',{name:'Update 2 kick-offs',exact:true})).toBeVisible();
+  await timeDialog.getByRole('button',{name:'Cancel',exact:true}).click();
   await page.goto('/tournament');
   await page.getByRole('button',{name:'Standings',exact:true}).click();
   await expect(page.getByRole('table').locator('tbody tr').first()).toContainText('Boca Legends');

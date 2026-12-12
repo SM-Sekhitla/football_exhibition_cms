@@ -22,3 +22,8 @@ export async function saveFixture(fixture: Fixture) {
   toast.success('Match saved', fixture.status);
 }
 export function applicationName(item: TeamRegistration | VendorRegistration) { return 'teamName' in item ? item.teamName : item.business; }
+
+export async function addOfficialTeam(name: string) {
+  applySnapshot(await api<Snapshot>('/admin/teams', { method:'POST',body:JSON.stringify({name:name.trim()}) }));
+  toast.success('Team added',name.trim());
+}

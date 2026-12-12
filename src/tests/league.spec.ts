@@ -1,6 +1,5 @@
 import { test,expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { signIn,proof,writeResource } from './helpers';
+import { signIn,writeResource } from './helpers';
 
 const names=['Boca Legends','Mandem','Shoe Shine & Piano','New Castle FC','Clueless','Morabaraba FC','Choko Choko'];
 test('league setup publishes schedule, standings and top-four knockout progression',async({page})=>{
@@ -8,15 +7,14 @@ test('league setup publishes schedule, standings and top-four knockout progressi
   // Keep this workflow independent of external font availability.
   await page.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//,route=>route.abort());
   await signIn(page);
-  const csrf=(await page.context().cookies()).find(c=>c.name==='best5_csrf')!.value;
-  const headers={'X-CSRF-Token':csrf};
-  const logo={name:'team.png',type:'image/png',data:'data:image/png;base64,'+readFileSync('public/assets/images/logo/smt_logo.png').toString('base64')};
+  await page.goto('/admin/teams');
   for(const name of names){
-    const response=await page.request.post('/api/v1/registrations/team',{data:{teamName:name,captain:'Captain',email:'captain@example.com',phone:'+27712345678',city:'Polokwane',players:['One','Two','Three','Four','Five'],prerequisitesAccepted:true,logo,proofOfPayment:{name:proof.name,type:proof.mimeType,data:'data:application/pdf;base64,'+proof.buffer.toString('base64')}}});
-    expect(response.status(),await response.text()).toBe(201);
-    const id=(await response.json()).id;
-    const approved=await page.request.patch(`/api/v1/admin/registrations/team/${id}`,{headers,data:{status:'Approved',paymentStatus:'Verified',reviewNote:''}});
-    expect(approved.ok(),await approved.text()).toBeTruthy();
+    await page.getByRole('button',{name:'Add Team',exact:true}).click();
+    const dialog=page.getByRole('dialog',{name:'Add team',exact:true});
+    await dialog.getByLabel('Team name',{exact:true}).fill(name);
+    await dialog.getByRole('button',{name:'Add team',exact:true}).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('heading',{name,exact:true})).toBeVisible();
   }
   await page.goto('/admin/fixtures');
   await expect(page.getByRole('button',{name:'Create league schedule'})).toBeEnabled();

@@ -4,7 +4,7 @@ Deploy the updated backend and frontend together. No database migration is requi
 
 ## Configure the programme
 
-1. Approve the seven team registrations, with verified payments, as usual. Existing squads and logos are retained.
+1. Add the seven teams in **Admin → Teams → Add Team** using only their names, or approve registrations with verified payments as usual. Name-only teams need no players, logo or POP. Existing squads and logos are retained.
 2. As an admin or super admin, open **Fixtures & results**.
 3. In **Set up the seven-team league**, confirm the date. It initially shows **19 December 2026**, as in the supplied plan; change it before publishing if necessary.
 4. Match each of the seven names to its official team. Each team must be selected exactly once.

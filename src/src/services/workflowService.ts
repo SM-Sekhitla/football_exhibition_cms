@@ -12,8 +12,9 @@ export async function removeOfficialTeam(id: string) {
 }
 export async function saveFixture(fixture: Fixture) {
   const teams = repository.getTeams();
-  if (!teams.some(t => t.id === fixture.homeId) || !teams.some(t => t.id === fixture.awayId)) throw new Error('Choose two official teams.');
-  if (fixture.homeId === fixture.awayId) throw new Error('Home and away teams must be different.');
+  const placeholder = ['Semi Final','Final'].includes(fixture.stage) && fixture.status === 'Upcoming' && !fixture.homeId && !fixture.awayId;
+  if (!placeholder && (!teams.some(t => t.id === fixture.homeId) || !teams.some(t => t.id === fixture.awayId))) throw new Error('Choose two official teams.');
+  if (!placeholder && fixture.homeId === fixture.awayId) throw new Error('Home and away teams must be different.');
   if (!fixture.date || !fixture.time || !fixture.pitch.trim()) throw new Error('Date, kick-off time and pitch are required.');
   if (!Number.isFinite(new Date(fixture.date).getTime())) throw new Error('Choose a valid match date.');
   const all = repository.getFixtures();

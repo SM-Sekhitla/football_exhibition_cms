@@ -33,6 +33,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   }
   return resolveApiFiles(await response.json()) as T;
 }
+export function resourceRevisions() { return { ...revisions }; }
 export function readCache<T>(key: string, fallback: T): T { return (cache[key] ?? fallback) as T; }
 export function applySnapshot(snapshot: Snapshot) {
   for (const key of Object.keys(cache)) delete cache[key];
